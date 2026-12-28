@@ -39,6 +39,7 @@ export function ImageBlock({
       <img
         src={block.imageData}
         alt=""
+        decoding="async"
         draggable={false}
         onDragStart={(e) => e.preventDefault()}
         style={{
