@@ -19,6 +19,7 @@ const preloadPath = path.join(__dirname, 'preload.cjs')
 let mainWindow = null
 let dataPromise = null
 let writeQueue = Promise.resolve()
+let backupDay = null
 
 protocol.registerSchemesAsPrivileged([
   {
@@ -42,7 +43,7 @@ function registerAppProtocol() {
     const relativePath = requestedPath === '/' ? 'index.html' : requestedPath.slice(1)
     const filePath = path.normalize(path.join(distPath, relativePath))
 
-    if (!filePath.startsWith(distPath)) {
+    if (filePath !== distPath && !filePath.startsWith(`${distPath}${path.sep}`)) {
       return new Response('Not found', { status: 404 })
     }
 
@@ -80,6 +81,17 @@ async function loadData() {
 
 async function writeData(data) {
   await fs.mkdir(appDataPath, { recursive: true })
+  const day = new Date().toISOString().slice(0, 10)
+  if (backupDay !== day) {
+    const backupPath = path.join(appDataPath, 'backups')
+    await fs.mkdir(backupPath, { recursive: true })
+    try {
+      await fs.copyFile(dataPath, path.join(backupPath, `galboard-${day}.json`), 1)
+    } catch (error) {
+      if (error.code !== 'ENOENT' && error.code !== 'EEXIST') throw error
+    }
+    backupDay = day
+  }
   const temporaryPath = `${dataPath}.tmp`
   await fs.writeFile(temporaryPath, JSON.stringify(data), 'utf8')
   await fs.rename(temporaryPath, dataPath)
