@@ -1,7 +1,7 @@
 {
   "name": "gal1-board",
   "private": true,
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Desktop build of GALBOARD.",
   "author": "GAL1",
   "type": "module",
