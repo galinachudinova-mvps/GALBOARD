@@ -1,45 +1,47 @@
-# GAL1 Board
+# GALBOARD
 
-GAL1 Board is a local-first visual board for placing, moving, scaling, layering, copying, deleting, and editing image and text nodes.
+A minimalist, local-first infinite visual workspace for creative thinking and visual organization.
 
-It runs as a Vite/React app during development and can be packaged as a standalone Windows desktop app with Electron.
+Originally created by Galina Chudinova and modernized through AI-assisted software development.
 
-## Commands
+## Features
 
-Install dependencies:
+- Infinite canvas with pan and zoom
+- Image and editable text blocks
+- Multiple boards, selection, scaling, layering, copy and paste
+- Local storage without a required cloud account
+- Windows desktop application built with React, Vite and Electron
 
-```bash
-npm install
-```
+## Windows installation
 
-Run the browser dev server:
+Development builds are available as installer artifacts from [GitHub Actions](https://github.com/galinachudinova-mvps/GALBOARD/actions). Download the artifact from a successful run, extract the ZIP and run the installer. Builds are not currently code-signed. Back up your boards before upgrading.
 
-```bash
-npm run dev -- --host 127.0.0.1
-```
+## Development
 
-Build the web app:
+Use Node.js 24 and npm.
 
-```bash
+```sh
+npm ci
+npm run dev
+npm run lint
 npm run build
-```
-
-Run the desktop app locally:
-
-```bash
 npm run desktop
 ```
 
-Build the portable Windows executable:
+On Windows, build the installer with:
 
-```bash
-npm run build:exe
+```sh
+npm run build:installer -- --publish never
 ```
 
-The generated portable app is written to:
+The installer is generated under `release/`.
 
-```text
-release/GAL1-Board-0.0.0-x64.exe
-```
+## Local data
 
-See `PROJECT_OVERVIEW.md` for the fuller product and architecture notes.
+The desktop app stores boards in `%APPDATA%/GALBOARD/galboard-data.json`. Close the application before copying this file for backup. Browser development uses IndexedDB. These stores are separate.
+
+## Project status
+
+Early development (0.1.x). Automated Windows builds are available; runtime performance, dependency security and release readiness are still being evaluated. No automatic updates are currently provided.
+
+See [PROJECT_OVERVIEW.md](PROJECT_OVERVIEW.md) for historical architecture notes.
