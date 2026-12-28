@@ -17,6 +17,8 @@ const iconPath = app.isPackaged
   : path.join(__dirname, '../build/icon.ico')
 const preloadPath = path.join(__dirname, 'preload.cjs')
 let mainWindow = null
+let dataPromise = null
+let writeQueue = Promise.resolve()
 
 protocol.registerSchemesAsPrivileged([
   {
@@ -48,7 +50,17 @@ function registerAppProtocol() {
   })
 }
 
-async function readData() {
+function readData() {
+  if (!dataPromise) {
+    dataPromise = loadData().catch((error) => {
+      dataPromise = null
+      throw error
+    })
+  }
+  return dataPromise
+}
+
+async function loadData() {
   try {
     const text = await fs.readFile(dataPath, 'utf8')
     const data = JSON.parse(text)
@@ -68,7 +80,9 @@ async function readData() {
 
 async function writeData(data) {
   await fs.mkdir(appDataPath, { recursive: true })
-  await fs.writeFile(dataPath, JSON.stringify(data), 'utf8')
+  const temporaryPath = `${dataPath}.tmp`
+  await fs.writeFile(temporaryPath, JSON.stringify(data), 'utf8')
+  await fs.rename(temporaryPath, dataPath)
 }
 
 async function writeStartupLog(message) {
@@ -76,19 +90,24 @@ async function writeStartupLog(message) {
   await fs.appendFile(logPath, `${new Date().toISOString()} ${message}\n`, 'utf8')
 }
 
-async function updateData(updater) {
-  const data = await readData()
-  const result = updater(data)
-
-  await writeData(data)
-  return result
+function updateData(updater) {
+  const operation = writeQueue.then(async () => {
+    const current = await readData()
+    const data = { boards: [...current.boards], blocks: [...current.blocks] }
+    const result = updater(data)
+    await writeData(data)
+    dataPromise = Promise.resolve(data)
+    return result
+  })
+  writeQueue = operation.catch(() => {})
+  return operation
 }
 
 function registerDatabaseHandlers() {
   ipcMain.handle('galboard-db', async (_event, { action, payload } = {}) => {
     switch (action) {
       case 'init':
-        await writeData(await readData())
+        await readData()
         return true
 
       case 'getBoards':
@@ -214,9 +233,8 @@ function createWindow() {
   })
 }
 
-app.whenReady().then(async () => {
-  await writeStartupLog('GALBOARD startup')
-  await writeData(await readData())
+app.whenReady().then(() => {
+  void writeStartupLog('GALBOARD startup').catch(console.error)
   registerAppProtocol()
   registerDatabaseHandlers()
   createWindow()
