@@ -2,9 +2,7 @@ import { useRef, useState } from "react";
 import { ScaleHandle } from "./ScaleHandle";
 
 const TEXT_MIN_WIDTH = 52;
-const TEXT_DEFAULT_WIDTH = 52;
 const TEXT_MIN_HEIGHT = 38;
-const TEXT_DEFAULT_HEIGHT = 38;
 const TEXT_FONT = 'Consolas, "Cascadia Mono", "Courier New", monospace';
 const TEXT_FONT_SIZE = 14;
 const TEXT_LINE_HEIGHT = 20;
